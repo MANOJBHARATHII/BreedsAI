@@ -1,0 +1,52 @@
+# ═══════════════════════════════════════════════════════════
+# BreedsAI — Requirements
+# Python: 3.10, 3.11, or 3.12 (all supported)
+#
+# ⚠️  IMPORTANT — Install in this exact order:
+#   1. pip install numpy==1.26.4
+#   2. pip install tensorflow==2.16.2
+#   3. pip install h5py==3.11.0
+#   4. pip install -r requirements.txt
+#
+# WHY: Your model was saved with Keras 3.x (batch_shape format).
+# TF 2.16+ bundles Keras 3 natively, so it loads correctly.
+# TF 2.15 uses Keras 2 and CANNOT load Keras 3 models directly.
+# ═══════════════════════════════════════════════════════════
+
+# ── NumPy (compatible with TF 2.16) ────────────────────────
+numpy==1.26.4
+
+# ── TensorFlow 2.16 — includes Keras 3 natively ────────────
+tensorflow==2.16.2
+
+# ── H5 file reading (required for .h5 model patching) ──────
+h5py==3.11.0
+
+# ── Image Processing ────────────────────────────────────────
+Pillow==10.4.0
+
+# ── Core Flask ──────────────────────────────────────────────
+Flask==3.0.3
+Flask-Login==0.6.3
+Flask-SQLAlchemy==3.1.1
+Werkzeug==3.0.3
+
+# ── Environment ─────────────────────────────────────────────
+python-dotenv==1.0.1
+
+# ── Groq API ────────────────────────────────────────────────
+groq
+httpx==0.27.2
+
+# ── Export ──────────────────────────────────────────────────
+reportlab==4.2.2
+pandas==2.2.2
+
+# ── DB ──────────────────────────────────────────────────────
+SQLAlchemy==2.0.31
+
+# ── Utility ─────────────────────────────────────────────────
+Jinja2==3.1.4
+itsdangerous==2.2.0
+click==8.1.7
+MarkupSafe==2.1.5

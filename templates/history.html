@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Prediction History{% endblock %}
+{% block page_title %}Prediction History{% endblock %}
+
+{% block content %}
+
+<!-- Export Buttons -->
+<div class="download-bar">
+  <a href="{{ url_for('download_pdf') }}" class="btn btn-outline btn-sm">
+    <i class="fa-solid fa-file-pdf" style="color:#ef4444;"></i> Export PDF
+  </a>
+  <a href="{{ url_for('download_csv') }}" class="btn btn-outline btn-sm">
+    <i class="fa-solid fa-file-csv" style="color:#10b981;"></i> Export CSV
+  </a>
+  <span style="margin-left:auto;" class="text-small text-muted flex-center">
+    <i class="fa-solid fa-database"></i>
+    {{ predictions.total }} total records
+  </span>
+</div>
+
+<!-- Filters -->
+<form method="GET" action="{{ url_for('history') }}">
+  <div class="filter-bar">
+    <div class="filter-group">
+      <label>From Date</label>
+      <input type="date" name="date_from" class="form-control"
+             value="{{ date_from }}" style="padding:8px 12px; font-size:13px;"/>
+    </div>
+    <div class="filter-group">
+      <label>To Date</label>
+      <input type="date" name="date_to" class="form-control"
+             value="{{ date_to }}" style="padding:8px 12px; font-size:13px;"/>
+    </div>
+    <div class="filter-group">
+      <label>Category</label>
+      <select name="category" class="form-select">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat }}" {% if cat == category_filter %}selected{% endif %}>
+            {{ cat }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="display:flex; gap:8px; align-items:flex-end;">
+      <button type="submit" class="btn btn-primary btn-sm">
+        <i class="fa-solid fa-filter"></i> Filter
+      </button>
+      <a href="{{ url_for('history') }}" class="btn btn-outline btn-sm">
+        <i class="fa-solid fa-rotate-left"></i> Reset
+      </a>
+    </div>
+  </div>
+</form>
+
+<!-- History Grid -->
+{% if predictions.items %}
+<div class="history-grid">
+  {% for pred in predictions.items %}
+  <div class="history-item" id="pred-{{ pred.id }}">
+    <img class="history-img"
+         src="{{ url_for('static', filename='uploads/' ~ pred.image_filename) }}"
+         alt="{{ pred.breed }}"
+         onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 300 160%22><rect width=%22300%22 height=%22160%22 fill=%22%23181927%22/><text x=%22150%22 y=%2285%22 text-anchor=%22middle%22 fill=%22%235a5a7a%22 font-size=%2240%22>🐾</text></svg>'"/>
+
+    <div class="history-body">
+      <div class="history-breed">{{ pred.breed }}</div>
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+        <span class="badge badge-{{ pred.category|lower }}">{{ pred.category }}</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div class="conf-bar" style="width:100px;">
+          <div class="conf-fill" style="width:{{ pred.confidence }}%"></div>
+        </div>
+        <span class="text-small"><strong>{{ pred.confidence }}%</strong></span>
+      </div>
+      <div class="history-meta">
+        <span class="history-date">
+          <i class="fa-regular fa-calendar"></i>
+          {{ pred.created_at.strftime('%d %b %Y, %H:%M') }}
+        </span>
+      </div>
+    </div>
+
+    <div class="history-actions">
+      <!-- View AI explanation toggle -->
+      <button class="btn btn-outline btn-sm" onclick="toggleExplain({{ pred.id }})">
+        <i class="fa-solid fa-eye"></i> Info
+      </button>
+      <button class="btn btn-danger btn-sm delete-btn" data-id="{{ pred.id }}">
+        <i class="fa-solid fa-trash"></i>
+      </button>
+    </div>
+
+    <!-- Expandable AI Explanation -->
+    {% if pred.ai_explanation %}
+    <div id="explain-{{ pred.id }}" style="display:none; padding:14px 16px; border-top:1px solid var(--border); font-size:13px; color:var(--text-2); line-height:1.7; max-height:200px; overflow-y:auto; white-space:pre-wrap;">
+      {{ pred.ai_explanation }}
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if predictions.pages > 1 %}
+<div class="pagination">
+  {% if predictions.has_prev %}
+    <a href="{{ url_for('history', page=predictions.prev_num,
+                        date_from=date_from, date_to=date_to, category=category_filter) }}"
+       class="page-item"><i class="fa-solid fa-chevron-left"></i></a>
+  {% else %}
+    <span class="page-item disabled"><i class="fa-solid fa-chevron-left"></i></span>
+  {% endif %}
+
+  {% for p in predictions.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+    {% if p %}
+      <a href="{{ url_for('history', page=p,
+                          date_from=date_from, date_to=date_to, category=category_filter) }}"
+         class="page-item {% if p == predictions.page %}active{% endif %}">{{ p }}</a>
+    {% else %}
+      <span class="page-item disabled">…</span>
+    {% endif %}
+  {% endfor %}
+
+  {% if predictions.has_next %}
+    <a href="{{ url_for('history', page=predictions.next_num,
+                        date_from=date_from, date_to=date_to, category=category_filter) }}"
+       class="page-item"><i class="fa-solid fa-chevron-right"></i></a>
+  {% else %}
+    <span class="page-item disabled"><i class="fa-solid fa-chevron-right"></i></span>
+  {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="no-data card">
+  <i class="fa-solid fa-box-archive"></i>
+  <h3>No predictions found</h3>
+  <p>Try adjusting your filters, or make your first prediction!</p>
+  <a href="{{ url_for('predict') }}" class="btn btn-primary" style="margin-top:12px;">
+    <i class="fa-solid fa-brain"></i> Start Predicting
+  </a>
+</div>
+{% endif %}
+
+<script>
+function toggleExplain(id) {
+  const el = document.getElementById('explain-' + id);
+  if (!el) return;
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

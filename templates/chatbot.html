@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}AI Chatbot{% endblock %}
+{% block page_title %}Animal Expert Chatbot{% endblock %}
+
+{% block content %}
+<script>
+  window.userName = "{{ current_user.name[0].upper() }}";
+</script>
+
+<div style="margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+  <div class="text-small text-muted">
+    <i class="fa-solid fa-circle-info" style="color:var(--accent-3);"></i>
+    Ask about animal breeds, care, nutrition, diseases, behavior, and more.
+    <strong style="color:var(--accent-2);">Domain-restricted</strong> to animal topics only.
+  </div>
+  <button class="btn btn-outline btn-sm" id="clearChatBtn">
+    <i class="fa-solid fa-trash"></i> Clear Chat
+  </button>
+</div>
+
+<div class="chat-container">
+  <!-- Chat Header -->
+  <div class="chat-header">
+    <div class="chat-avatar">
+      <i class="fa-solid fa-paw"></i>
+    </div>
+    <div>
+      <div style="font-family:var(--font-head); font-weight:700; font-size:15px;">
+        BreedsAI Expert
+      </div>
+      <div style="display:flex; align-items:center; gap:6px; margin-top:2px;">
+        <div class="chat-status-dot"></div>
+        <span class="text-small text-muted">Online — Powered by Groq LLaMA-3</span>
+      </div>
+    </div>
+    <div style="margin-left:auto; display:flex; align-items:center; gap:10px;">
+      <span style="font-size:12px; color:var(--text-3);">Domain: Animals Only</span>
+      <a href="/groq-test" target="_blank" class="btn btn-outline" 
+         style="font-size:11px; padding:4px 10px; color:var(--accent-3); border-color:var(--accent-3);"
+         title="Test Groq API connection">
+        <i class="fa-solid fa-stethoscope"></i> Test API
+      </a>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div class="chat-messages" id="chatMessages">
+    <!-- Welcome message -->
+    <div class="chat-bubble assistant">
+      <div class="bubble-avatar">
+        <i class="fa-solid fa-paw"></i>
+      </div>
+      <div class="bubble-text">
+        <strong>🐾 Welcome, {{ current_user.name }}!</strong><br><br>
+        I'm your AI animal breed specialist. You can ask me anything about:<br>
+        • 🐕 Dog, cat & bird breeds<br>
+        • 🥩 Animal nutrition & feeding<br>
+        • 🏥 Diseases & health care<br>
+        • 🌿 Lifestyle & behavior<br>
+        • 📍 Origins & history<br><br>
+        <em>What would you like to know today?</em>
+      </div>
+    </div>
+
+    <!-- Load existing messages -->
+    {% for msg in messages %}
+    <div class="chat-bubble {{ msg.role }}">
+      <div class="bubble-avatar">
+        {% if msg.role == 'assistant' %}
+          <i class="fa-solid fa-paw"></i>
+        {% else %}
+          {{ current_user.name[0].upper() }}
+        {% endif %}
+      </div>
+      <div class="bubble-text">{{ msg.content }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Quick Questions -->
+  <div style="padding:10px 20px 6px; border-top:1px solid var(--border); display:flex; gap:8px; flex-wrap:wrap; background:var(--surface);">
+    <span class="text-small text-muted" style="flex-basis:100%; margin-bottom:4px;">Quick asks:</span>
+    {% set quick = [
+      "Tell me about Golden Retrievers",
+      "What do cats eat?",
+      "Common dog diseases?",
+      "How to care for a Labrador?",
+      "Tell me about Holstein cattle"
+    ] %}
+    {% for q in quick %}
+    <button class="btn btn-outline" style="font-size:12px; padding:5px 12px;"
+            onclick="document.getElementById('chatInput').value='{{ q }}'; document.getElementById('sendBtn').click();">
+      {{ q }}
+    </button>
+    {% endfor %}
+  </div>
+
+  <!-- Input Area -->
+  <div class="chat-input-area">
+    <input type="text" id="chatInput" class="chat-input"
+           placeholder="Ask about animals, breeds, care, diseases..."
+           autocomplete="off"/>
+    <button class="send-btn" id="sendBtn">
+      <i class="fa-solid fa-paper-plane"></i>
+    </button>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+
+<!-- Profile Header -->
+<div class="profile-header">
+  <div class="profile-avatar">{{ current_user.name[0].upper() }}</div>
+  <div class="profile-info">
+    <h2>{{ current_user.name }}</h2>
+    <p>{{ current_user.email }}</p>
+    <p class="text-small text-muted" style="margin-top:4px;">
+      <i class="fa-solid fa-calendar"></i>
+      Member since {{ current_user.created_at.strftime('%B %Y') }}
+    </p>
+  </div>
+  <div style="margin-left:auto; text-align:right;">
+    <div style="font-family:var(--font-head); font-size:36px; font-weight:800; color:var(--accent);">
+      {{ stats.total }}
+    </div>
+    <div class="text-small text-muted">Total Predictions</div>
+  </div>
+</div>
+
+<div class="profile-grid">
+  <!-- Edit Profile -->
+  <div class="card">
+    <div class="section-title"><i class="fa-solid fa-user-pen"></i> Edit Profile</div>
+
+    <form method="POST" action="{{ url_for('profile') }}">
+      <div class="form-group">
+        <label>Full Name</label>
+        <div class="input-icon-wrap">
+          <i class="fa-solid fa-user"></i>
+          <input type="text" name="name" class="form-control"
+                 value="{{ current_user.name }}" placeholder="Your name"/>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Email (read-only)</label>
+        <div class="input-icon-wrap">
+          <i class="fa-solid fa-envelope"></i>
+          <input type="email" class="form-control"
+                 value="{{ current_user.email }}" disabled
+                 style="opacity:0.5; cursor:not-allowed;"/>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="section-title" style="font-size:14px; margin-bottom:16px;">
+        <i class="fa-solid fa-key"></i> Change Password
+      </div>
+
+      <div class="form-group">
+        <label>Current Password</label>
+        <div class="input-icon-wrap">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" name="current_password" class="form-control"
+                 placeholder="Current password"/>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>New Password</label>
+        <div class="input-icon-wrap">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" name="new_password" class="form-control"
+                 placeholder="New password (min 6 chars)"/>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full">
+        <i class="fa-solid fa-floppy-disk"></i> Save Changes
+      </button>
+    </form>
+  </div>
+
+  <!-- Stats Panel -->
+  <div style="display:flex; flex-direction:column; gap:20px;">
+    <!-- Category Stats -->
+    <div class="card">
+      <div class="section-title"><i class="fa-solid fa-chart-bar"></i> Predictions by Category</div>
+      {% if stats.categories %}
+        {% for cat, count in stats.categories %}
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+          <span class="badge badge-{{ cat|lower }}" style="min-width:70px; justify-content:center;">
+            {{ cat }}
+          </span>
+          <div style="flex:1; background:var(--bg-2); border-radius:99px; height:8px; overflow:hidden;">
+            <div style="width:{{ (count / stats.total * 100)|round|int }}%;
+                        height:100%;
+                        background:linear-gradient(90deg, var(--accent), var(--accent-3));
+                        border-radius:99px;
+                        transition:width 0.8s ease;"></div>
+          </div>
+          <span class="text-small text-muted" style="min-width:30px; text-align:right;">{{ count }}</span>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="no-data" style="padding:20px 0;">
+          <p class="text-muted">No predictions yet</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- System Info -->
+    <div class="card">
+      <div class="section-title"><i class="fa-solid fa-circle-info"></i> System Info</div>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        {% set info = [
+          ('Model', 'MobileNetV2 — Transfer Learning', 'fa-brain', 'purple'),
+          ('Classes', '29 Animal Breeds', 'fa-tags', 'cyan'),
+          ('AI Engine', 'Groq LLaMA-3 8B', 'fa-robot', 'pink'),
+          ('Framework', 'Flask + TensorFlow 2.x', 'fa-code', 'green'),
+          ('Database', 'SQLite (Flask-SQLAlchemy)', 'fa-database', 'purple'),
+        ] %}
+        {% for label, value, icon, color in info %}
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="stat-icon {{ color }}" style="width:36px; height:36px; font-size:14px;">
+            <i class="fa-solid {{ icon }}"></i>
+          </div>
+          <div>
+            <div style="font-size:11px; color:var(--text-3); text-transform:uppercase; letter-spacing:0.6px;">{{ label }}</div>
+            <div style="font-size:13.5px; font-weight:600; color:var(--text);">{{ value }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="card">
+      <div class="section-title"><i class="fa-solid fa-bolt"></i> Quick Actions</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <a href="{{ url_for('predict') }}" class="btn btn-primary">
+          <i class="fa-solid fa-brain"></i> New Prediction
+        </a>
+        <a href="{{ url_for('history') }}" class="btn btn-outline">
+          <i class="fa-solid fa-history"></i> View History
+        </a>
+        <a href="{{ url_for('chatbot') }}" class="btn btn-outline">
+          <i class="fa-solid fa-comments"></i> Open Chatbot
+        </a>
+        <a href="{{ url_for('logout') }}" class="btn btn-danger">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}BreedsAI{% endblock %} — Animal Intelligence System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ── Sidebar Navigation ──────────────────────────────────────────────── -->
+{% if current_user.is_authenticated %}
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">
+      <i class="fa-solid fa-paw"></i>
+    </div>
+    <span class="brand-text">BreedsAI</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="{{ url_for('home') }}"
+       class="nav-link {% if request.endpoint == 'home' %}active{% endif %}">
+      <i class="fa-solid fa-house-chimney"></i>
+      <span>Dashboard</span>
+    </a>
+    <a href="{{ url_for('predict') }}"
+       class="nav-link {% if request.endpoint == 'predict' %}active{% endif %}">
+      <i class="fa-solid fa-brain"></i>
+      <span>Predict</span>
+    </a>
+    <a href="{{ url_for('history') }}"
+       class="nav-link {% if request.endpoint == 'history' %}active{% endif %}">
+      <i class="fa-solid fa-clock-rotate-left"></i>
+      <span>History</span>
+    </a>
+    <a href="{{ url_for('chatbot') }}"
+       class="nav-link {% if request.endpoint == 'chatbot' %}active{% endif %}">
+      <i class="fa-solid fa-comments"></i>
+      <span>AI Chat</span>
+    </a>
+    <a href="{{ url_for('profile') }}"
+       class="nav-link {% if request.endpoint == 'profile' %}active{% endif %}">
+      <i class="fa-solid fa-user-gear"></i>
+      <span>Profile</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-mini">
+      <div class="avatar-mini">{{ current_user.name[0].upper() }}</div>
+      <div class="user-mini-info">
+        <span class="user-mini-name">{{ current_user.name }}</span>
+        <span class="user-mini-role">Researcher</span>
+      </div>
+    </div>
+    <a href="{{ url_for('logout') }}" class="logout-btn" title="Logout">
+      <i class="fa-solid fa-right-from-bracket"></i>
+    </a>
+  </div>
+</aside>
+
+<!-- Sidebar Overlay (mobile) -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+{% endif %}
+
+<!-- ── Main Content ─────────────────────────────────────────────────────── -->
+<main class="main-content {% if not current_user.is_authenticated %}full-width{% endif %}"
+      id="mainContent">
+
+  {% if current_user.is_authenticated %}
+  <!-- Top Bar -->
+  <header class="topbar">
+    <button class="sidebar-toggle" onclick="toggleSidebar()">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+    <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+    <div class="topbar-actions">
+      <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+        <i class="fa-solid fa-moon" id="themeIcon"></i>
+      </button>
+    </div>
+  </header>
+  {% endif %}
+
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">
+            <i class="fa-solid {% if category == 'success' %}fa-circle-check{% elif category == 'danger' %}fa-circle-exclamation{% elif category == 'warning' %}fa-triangle-exclamation{% else %}fa-circle-info{% endif %}"></i>
+            <span>{{ message }}</span>
+            <button onclick="this.parentElement.remove()">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Page Content -->
+  <div class="page-content">
+    {% block content %}{% endblock %}
+  </div>
+</main>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
