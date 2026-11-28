@@ -1,6 +1,6 @@
 # ═══════════════════════════════════════════════════════════
 # BreedsAI — Requirements
-# Python: 3.10, 3.11, or 3.12 (all supported)
+# Deployment Python: 3.12.10 (TensorFlow 2.16.2 does not support Python 3.13+)
 #
 # ⚠️  IMPORTANT — Install in this exact order:
 #   1. pip install numpy==1.26.4
